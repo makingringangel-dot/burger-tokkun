@@ -129,11 +129,11 @@ function step(dt,ix,iy){
  g.buff=Math.max(0,g.buff-dt);g.cT-=dt;if(g.cT<=0)g.combo=0;
  for(const s of g.st)if((s.t=='grill'||s.t=='fry')&&!s.lock&&s.raw>0&&s.done<24&&(!O.near||g.a.some(a=>a.last==s.id))){s.pr+=dt*(g.buff>0?1.5:1);if(s.pr>=cookT()){s.pr=0;s.raw--;s.done++}}
  const p=g.a[0];if(net){for(const a of g.a)if(!a.off){move(a,a.ix,a.iy,355/S.mv,dt);work(a,near(a),dt)}}else if(!p.cpu){move(p,ix,iy,355/S.mv,dt);work(p,near(p),dt)}for(const a of g.a)if(a.cpu)cpu(a,dt);
- const c=g.q[0],tb=g.st.find(s=>s.t=='table'&&!s.lock&&!s.dirty&&!s.who),ready=c&&dist(c,slot(0))<14,staff=g.a.some(atCounter);let go=false;
+ const c=g.q[0],tb=g.st.find(s=>s.t=='table'&&!s.lock&&!s.dirty&&!s.who),ready=c&&dist(c,slot(0))<28,staff=g.a.some(atCounter);let go=false;
  if(ready){const w=!tb?'席の空き':g.stock.b<c.o.b?'バーガー':g.stock.p<c.o.p?'ポテト':g.stock.d<c.o.d?'ドリンク':!staff?'会計係':'';if(w)g.block[w]=(g.block[w]||0)+dt;else go=true;g.why=w}else g.why='';
  if(go){g.serve+=dt;if(g.serve>=(g.lv.reg?S.reg2:S.reg)){g.serve=0;g.q.shift();for(const k in g.stock)g.stock[k]-=c.o[k];g.served++;sold(c,val(c),c.x,235);c.st='sit';c.tb=tb;tb.who=c;c.e=g.lv.eat?S.eat2:S.eat}}else g.serve=0;
  g.q.forEach((c,i)=>{if(!(i==0&&go))c.pat-=dt;if(c.pat<=0){c.st='out';g.lost++}});g.q=g.q.filter(c=>c.st=='q');
- for(const c of g.c){const i=g.q.indexOf(c),t=c.st=='q'?slot(i):c.st=='sit'?{x:c.tb.x,y:c.tb.y-12}:{x:1060,y:315},d=dist(c,t),v=(c.st=='q'?300:230)*dt;
+ for(const c of g.c){const i=g.q.indexOf(c),t=c.st=='q'?slot(i):c.st=='sit'?{x:c.tb.x,y:c.tb.y-12}:{x:1060,y:315},d=dist(c,t),v=.8*355/S.mv*dt;
   if(d>v){c.x+=(t.x-c.x)/d*v;c.y+=(t.y-c.y)/d*v}else{c.x=t.x;c.y=t.y;if(c.st=='out')c.gone=1;if(c.st=='sit'){c.e-=dt;c.eat=1;if(c.e<=0){c.st='out';c.eat=0;c.tb.who=null;c.tb.dirty=true;pts(g.lv.tip?S.tip+20:S.tip,c.x,c.y-20)}}}}
  g.c=g.c.filter(c=>!c.gone);
  if(!g.offers&&g.upN<6&&g.score+(g.base||0)>=UPT[g.upN])offers();
@@ -288,17 +288,17 @@ function begin(){mk();ups();$('start').hidden=$('end').hidden=$('pause').hidden=
 function home(){run=false;endDemo();$('end').hidden=$('pause').hidden=true;$('start').hidden=false;g=null;$('ups').innerHTML=$('tip').innerHTML='';hist()}
 function finish(){if(net){netFinish();return}run=false;joy=null;hud();const b=load('bt-best'),k=O.mode+(g.plan?g.goal==38235?'_fix2':'_fix':''),old=b[k]||0;if(!demo&&g.score>old){b[k]=g.score;save('bt-best',b)}
  const bl=Object.entries(g.block).sort((a,b)=>b[1]-a[1]).filter(e=>e[1]>=1),mx=bl[0]?bl[0][1]:1,fixes={'席の空き':'皿を早めに下げると、次のお客様を通せます。','バーガー':'グリルのそばを離れる時間を減らし、序盤は6個、その後は12個まとめて運びましょう。','ポテト':'皿洗いの加速を、ポテトを揚げている間に合わせましょう。','ドリンク':'調理がいらないので、手が空いたら多めに置きましょう。','会計係':'カウンターに必ず1人残しましょう。'};
- $('end').innerHTML=`<h2 style="margin-top:0">${O.mode=='full'?(g.score>=25000?'報酬上限の25,000点に到達':'25,000点まであと'+(25000-g.score).toLocaleString()+'点'):'閉店ラッシュの結果'}</h2><div class="big">${g.score.toLocaleString()}点</div><p>${demo?(demo.ty=='n'?'4万点に惜しい回(肉・ポテト専門)の結果です。':X.rl?'お手本(肉・ポテト専門)の結果です。':'お手本(役割なし)の結果です。'):`自己ベスト ${Math.max(old,g.score).toLocaleString()}点${g.score>old?'(更新)':''}${g.plan?`、お手本まで${g.score>=g.goal?'到達!':'あと'+(g.goal-g.score).toLocaleString()+'点'}`:''}`}</p>
+ $('end').innerHTML=`<h2 style="margin-top:0">${O.mode=='full'?(g.score>=25000?'報酬上限の25,000点に到達':'25,000点まであと'+(25000-g.score).toLocaleString()+'点'):'閉店ラッシュの結果'}</h2><div class="big">${g.score.toLocaleString()}点</div><p>${demo?(demo.ty=='n'?'4万点に惜しい回(肉・ポテト専門)の結果です。':X.rl?'お手本(肉・ポテト専門)の結果です。':'お手本(役割なし)の結果です。'):`自己ベスト ${Math.max(old,g.score).toLocaleString()}点${g.score>old?'(更新)':''}`}</p>
  <p>接客 ${g.served}人、車 ${g.carsOK}台、帰った客 ${g.lost}組、最大 ${g.best}コンボ、加速 ${g.buffs}回</p>
  <h2>先頭の客を待たせた原因</h2>${bl.length?bl.map(e=>`<div class="row"><span>${e[0]}</span><div><i style="width:${e[1]/mx*100}%"></i></div><b>${Math.round(e[1])}秒</b></div>`).join('')+`<p>${fixes[bl[0][0]]}</p>`:'<p>ほとんど待たせていません。</p>'}
  <h2>取った強化</h2><p>${g.log.join(' → ')||'なし'}</p><button class="go" id="again">${demo?'もう一度見る':'もう一度'}</button>${demo?'<button class="go" id="other">同じ客で自分が挑戦する</button>':''}<button class="go" id="tohome">${demo?'最初の画面に戻る':'設定に戻る'}</button>`;
  $('end').hidden=false;$('end').scrollTop=0;$('again').onclick=()=>demo?startDemo(demo.seed):begin();if(demo)$('other').onclick=()=>{const k=demo.pl;home();O.fix=k;O.mode='full';save('bt-opt',O);menu();begin()};$('tohome').onclick=home}
 function menu(){const seg=(id,o,key)=>{$(id).innerHTML=Object.entries(o).map(([k,v])=>`<button data-k="${k}" aria-pressed="${String(O[key])==k}">${v[0]}${v[1]?`<small>${v[1]}</small>`:''}</button>`).join('');$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{O[key]=key=='lv'?+b.dataset.k:key=='fix'?+b.dataset.k:b.dataset.k;if(key=='fix'&&O.fix)O.mode='full';if(key=='mode'&&O.mode!='full')O.fix=0;save('bt-opt',O);menu()})};
- seg('roles',ROLES,'role');seg('modes',MODES,'mode');seg('fixs',{0:['毎回変わる','本番と同じ'],2:['38,235点の回の客','現実的な目標'],1:['44,390点の回の客','最高のお手本']},'fix');seg('lvs',{0:['ゆっくり'],1:['ふつう'],2:['てきぱき']},'lv');
+ seg('roles',ROLES,'role');seg('modes',MODES,'mode');seg('fixs',{0:['毎回変わる','本番と同じ'],1:['固定A','毎回同じ客が来る'],2:['固定B','毎回同じ客が来る']},'fix');seg('lvs',{0:['ゆっくり'],1:['ふつう'],2:['てきぱき']},'lv');
  ['coach','auto','near'].forEach(k=>{$(k).checked=O[k];$(k).onchange=()=>{O[k]=$(k).checked;save('bt-opt',O)}})}
 function sets(){$('sets').innerHTML=DEF.map(d=>`<label for="s-${d[0]}">${d[1]}${d[3]?' <b>仮</b>':''}</label><input id="s-${d[0]}" type="number" inputmode="decimal" step="any" min="0" value="${S[d[0]]}">`).join('');DEF.forEach(d=>$('s-'+d[0]).onchange=e=>{const v=parseFloat(e.target.value),min=/^(c\d|bon|uf|ud|tip|combo|vip|clk|set|cutp)$/.test(d[0])?0:.1;S[d[0]]=Number.isFinite(v)?Math.max(min,v):d[2];e.target.value=S[d[0]];save('bt-set11',S)})}
 $('breset').onclick=()=>{DEF.forEach(d=>S[d[0]]=d[2]);save('bt-set11',S);sets()};
-$('bgo').onclick=begin;$('bdemo').onclick=()=>startDemo(BEST,'f');$('bdemo3').onclick=()=>startDemo(BEST,'n');$('bdemo2').onclick=()=>startDemo(BEST,'s');
+$('bgo').onclick=begin;
 $('ups').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b&&demo){demo.cam=b.dataset.c=='all'?'all':+b.dataset.c;dbar();e.stopPropagation()}});$('bres').onclick=()=>pause(false);$('bquit').onclick=home;$('bpause').onclick=()=>{if(net){if(confirm(net.host?'部屋を閉じますか?全員の試合が終わります。':'部屋を出ますか?'))leave();return}if(run)pause(true)};
 $('bview').onclick=()=>{if(demo){demo.sp={1:2,2:4,4:1}[demo.sp];$('bview').textContent=demo.sp+'倍速';return}follow=!follow;$('bview').textContent=follow?'全体':'拡大';if(g)draw()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&run&&!net)pause(true)});
