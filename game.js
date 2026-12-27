@@ -113,9 +113,10 @@ function cpu(a,dt){
  if(end>7)move(a,(tx-a.x)/Math.max(d,1),(ty-a.y)/Math.max(d,1),355/S.mv*[.7,.85,1][O.lv]*(1+.15*g.lv.staff),dt);else a.dx=a.dy=0;
  work(a,a.goal=='counter'?(atCounter(a)?{id:'counter',t:'counter'}:null):s&&dist(a,s)<54?s:null,dt)}
 function offers(){const n=g.upN,ok=k=>g.lv[k]<UP[k][1],o=(g.plan?g.plan.of[n]:FIX[n]).filter(ok),pool=Object.keys(UP).filter(k=>ok(k)&&!(net&&k=='staff')&&!o.includes(k)&&!(n<3&&k=='fryer')&&!(n<3&&(k=='vip'||k=='slow')));while(o.length<3)o.push(pool.splice(R()*pool.length|0,1)[0]);g.offers=o;g.tile=[0,0,0];const r=(demo?demo.ty=='s'?DRS:DREC:REC)[n].find(k=>o.includes(k));g.rec=r||o[0];say('強化を選べます。光る床へ');ups()}
-function ups(){if(demo){dbar();return}$('ups').innerHTML=g.offers?g.offers.map((k,i)=>`<div class="${O.coach&&k==g.rec?'rec':''}">${['左','中','右'][i]}の床<br>${UP[k][0]}${O.coach&&k==g.rec?'<br>おすすめ':''}</div>`).join(''):''}
+function ups(){if(demo){dbar();return}$('ups').innerHTML=g.offers?g.offers.map((k,i)=>`<div class="${k==g.rec?'rec':''}">${['左','中','右'][i]}の床<br>${UP[k][0]}${k==g.rec?'<br>おすすめ':''}</div>`).join(''):''}
 function choose(k){apply(k);g.offers=null;g.upN++;say(UP[k][0]+'を強化');ups()}
 function step(dt,ix,iy){
+ if(g.wait>0){g.wait-=dt;if(g.wait<=0){g.wait=0;say('開店です')}return}
  g.rem-=dt;const el=360-g.rem;
  if(!g.said.m&&el>=75){g.said.m=1;g.menu=g.plan?g.plan.menu:R()<.5?'セットの日':'通常';say('本日のメニュー: '+g.menu)}
  if(!g.said.p&&el>=g.pt-4){g.said.p=1;say('もうすぐピークタイム')}
@@ -227,11 +228,12 @@ function draw(){
  const cl=(v,lo,hi,v2)=>hi<lo?(lo+hi)/2:Math.max(lo,Math.min(hi,v)),vw=W/z/2,vh=H/z/2,cx=cl(p.x,-20+vw,1020-vw),cy=cl(p.y,-128+vh,580-vh);
  x.setTransform(D,0,0,D,0,0);x.fillStyle='#6a9a4c';x.fillRect(0,0,W,H);x.setTransform(D*z,0,0,D*z,D*(W/2-cx*z),D*(H/2-cy*z));x.drawImage(floor,-100,-100,1200,680);
  for(const c of g.cars){const k=['#2f7fd0','#f0b41d','#7b4fc0','#e5392b'][c.col];rr(c.x-42,-66,84,34,12,k);rr(c.x-22,-60,40,22,7,'#cfe9f5');ci(c.x-26,-32,8,'#2b2320');ci(c.x+26,-32,8,'#2b2320');rr(c.x-40,-76,80*Math.max(0,c.pat/c.max),5,2,c.pat/c.max<.3?'#ff5a3c':'#fff');const ks=Object.keys(c.o).filter(k=>c.o[k]),w=ks.length*33+4;rr(c.x-w/2,-119,w,27,8,'#fff8e6');ks.forEach((k,i)=>{const X=c.x-w/2+13+i*33;item(k,X,-104,.75);tx(c.o[k],X+15,-99,17,'#3a1710')});if(c.k=='vip')crown(c.x,-52)}
- for(let i=0;i<3;i++){const X=110+i*90,on=g.offers;rr(X-28,222,56,56,10,on?'#fff':'#f3cf67');rr(X-23,227,46,46,8,on?'#ffb800':'#f8dc88');if(on){x.save();x.beginPath();x.rect(X-23,273-46*Math.min(1,g.tile[i]/.9),46,46);x.clip();rr(X-23,227,46,46,8,'#ff7a1c');x.restore();tx(['左','中','右'][i],X,257,18,'#3a1710')}}
+ for(let i=0;i<3;i++){const X=110+i*90,on=g.offers,rec=on&&on[i]==g.rec;if(rec){const q=3+2*Math.sin(performance.now()/220);x.globalAlpha=.55;rr(X-28-q,222-q,56+2*q,56+2*q,12,'#ffd400');x.globalAlpha=1}rr(X-28,222,56,56,10,!on?'#ddd6c6':rec?'#8c5a00':'#fff');rr(X-23,227,46,46,8,!on?'#ece6d8':rec?'#ffd400':'#d3dbe4');if(on){x.save();x.beginPath();x.rect(X-23,273-46*Math.min(1,g.tile[i]/.9),46,46);x.clip();rr(X-23,227,46,46,8,'#ff7a1c');x.restore();tx(['左','中','右'][i],X,257,18,'#3a1710');if(rec)label('おすすめ',X,293)}}
  rr(500,168,270,24,6,'rgba(58,23,16,.22)');for(const s of g.st)station(s);
  const all=[...g.c.map(c=>({y:c.y,f:()=>cust(c)})),...g.a.filter(a=>!a.off).map(a=>({y:a.y,f:()=>staff(a)})),{y:236,f:counter}].sort((a,b)=>a.y-b.y);all.forEach(o=>o.f());
  g.st.forEach(s=>{if(s.t=='grill'||s.t=='fry'){if(!s.lock){if(s.done)for(let i=0;i<Math.min(8,s.done);i++)item(s.t=='fry'?'p':'b',s.x+30,s.y+4-i*5,.55);if(s.done)badge(s.t=='fry'?'p':'b',s.done,s.x+20,s.y-34,'#ffd84d');if(s.raw)badge(s.t=='fry'?'r':'m',s.raw,s.x-20,s.y-34)}}});
  g.fx.forEach(f=>{x.globalAlpha=Math.min(1,f.t*2);x.lineWidth=4;x.strokeStyle='#fff';x.lineJoin='round';x.font='800 18px "M PLUS Rounded 1c",sans-serif';x.textAlign='center';x.strokeText(f.s,f.x,f.y);tx(f.s,f.x,f.y,18,'#a51c12');x.globalAlpha=1});
+ if(g.wait>0){x.setTransform(D,0,0,D,0,0);x.fillStyle='rgba(40,15,5,.45)';x.fillRect(0,0,W,H);const f=g.wait%1||1,z=110+50*f;x.lineJoin='round';x.lineWidth=14;x.strokeStyle='#a51c12';x.textAlign='center';x.font=`800 ${z}px "M PLUS Rounded 1c",sans-serif`;x.strokeText(Math.ceil(g.wait),W/2,H/2+z*.35);tx(Math.ceil(g.wait),W/2,H/2+z*.35,z,'#ffd400');tx('まもなく開店',W/2,H/2-95,22,'#fff')}
  if(joy&&!demo){x.setTransform(D,0,0,D,0,0);x.globalAlpha=.35;ci(joy.x,joy.y,46,'#fff');x.globalAlpha=.8;const m=Math.min(1,46/(Math.hypot(joy.dx,joy.dy)||1));ci(joy.x+joy.dx*m,joy.y+joy.dy*m,20,'#ffc928');x.globalAlpha=1}}
 function crown(X,Y){x.fillStyle='#ffc928';x.strokeStyle='#8c5a00';x.lineWidth=1;x.beginPath();x.moveTo(X-9,Y);x.lineTo(X-10,Y-10);x.lineTo(X-4,Y-5);x.lineTo(X,Y-12);x.lineTo(X+4,Y-5);x.lineTo(X+10,Y-10);x.lineTo(X+9,Y);x.closePath();x.fill();x.stroke()}
 function station(s){const X=s.x,Y=s.y;
@@ -284,7 +286,7 @@ function pause(on){if(on){run=false;joy=null;for(const k in keys)keys[k]=0;$('pa
 const rng=n=>()=>{n=(n+0x6D2B79F5)|0;let t=Math.imul(n^n>>>15,1|n);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 function startDemo(seed,ty){if(!demo)demo={O:{...O},S:{...S}};if(ty){X={s:XS,f:XF,n:XN}[ty];demo.ty=ty;demo.pl=ty=='n'?2:1}Object.assign(demo,{seed,sp:demo.sp||1,cam:demo.cam??(W<700?0:'all'),acc:0});Object.assign(O,{role:'grill',mode:'full',lv:2,auto:true,coach:false,near:true,fix:false});DEF.forEach(d=>S[d[0]]=d[2]);R=rng(seed);$('bview').textContent=demo.sp+'倍速';begin();say('お手本を再生します')}
 function endDemo(){if(!demo)return;Object.assign(O,demo.O);Object.assign(S,demo.S);demo=null;R=Math.random;$('bview').textContent=follow?'全体':'拡大'}
-function begin(){mk();ups();$('start').hidden=$('end').hidden=$('pause').hidden=true;hud();say('開店です');play()}
+function begin(){mk();ups();$('start').hidden=$('end').hidden=$('pause').hidden=true;hud();if(!demo)g.wait=3;play()}
 function home(){run=false;endDemo();$('end').hidden=$('pause').hidden=true;$('start').hidden=false;g=null;$('ups').innerHTML=$('tip').innerHTML='';hist()}
 function finish(){if(net){netFinish();return}run=false;joy=null;hud();const b=load('bt-best'),k=O.mode+(g.plan?g.goal==38235?'_fix2':'_fix':''),old=b[k]||0;if(!demo&&g.score>old){b[k]=g.score;save('bt-best',b)}
  const bl=Object.entries(g.block).sort((a,b)=>b[1]-a[1]).filter(e=>e[1]>=1),mx=bl[0]?bl[0][1]:1,fixes={'席の空き':'皿を早めに下げると、次のお客様を通せます。','バーガー':'グリルのそばを離れる時間を減らし、序盤は6個、その後は12個まとめて運びましょう。','ポテト':'皿洗いの加速を、ポテトを揚げている間に合わせましょう。','ドリンク':'調理がいらないので、手が空いたら多めに置きましょう。','会計係':'カウンターに必ず1人残しましょう。'};
