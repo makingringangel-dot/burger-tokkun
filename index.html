@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>バーガー店の特訓</title>
+<meta name="description" content="ハンバーガー店を4人で回す、非公式の練習用ブラウザゲーム">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--red:#c8291e;--yel:#ffc928;--ink:#3a1710;--paper:#fff8e6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:var(--red);color:var(--ink);font:500 16px/1.5 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;overflow:hidden}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border:0;border-radius:12px;background:var(--yel);font-weight:800;padding:8px 16px;cursor:pointer}
+:focus-visible{outline:3px solid #14506b;outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#hud{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:8px 12px;color:#fff}
+#time{font-size:28px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+#sc{font-weight:800;font-size:18px;line-height:1.1;font-variant-numeric:tabular-nums}
+#bar{height:8px;border-radius:4px;background:#8c160e;overflow:hidden;margin-top:4px}#bar i{display:block;height:100%;width:0;background:var(--yel)}
+#hud .bt{display:flex;gap:6px}#hud button{padding:6px 10px;font-size:14px}
+#need{grid-column:1/-1;display:flex;gap:6px;font-size:14px}
+#need span{flex:1;background:var(--paper);color:var(--ink);border-radius:8px;padding:3px 6px;text-align:center;font-weight:800;white-space:nowrap}
+#hist{grid-column:1/-1;font-size:13px;line-height:1.35;font-weight:800;color:#fff}
+#need .ng{background:var(--yel)}
+#stage{position:relative;flex:1;overflow:hidden;background:#6a9a4c;touch-action:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
+#toast{position:absolute;top:46px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:10px;padding:6px 14px;font-weight:800;text-align:center;width:max-content;max-width:92%;pointer-events:none}
+#ups{position:absolute;left:8px;right:8px;bottom:44px;display:flex;gap:6px;justify-content:center;pointer-events:none}
+#ups div{flex:1;max-width:190px;background:var(--paper);border-radius:10px;padding:6px 8px;font-size:13px;line-height:1.3;font-weight:800}
+#ups .rec{background:var(--yel)}
+#ups button{flex:1;min-width:0;padding:5px 3px;min-height:48px;font-size:13px;line-height:1.25;background:var(--paper);border-radius:10px;pointer-events:auto}#ups button.rec{background:var(--yel)}#ups small{display:block;font-size:11px;font-weight:500;white-space:nowrap;overflow:hidden}
+#tip{position:absolute;left:8px;right:8px;bottom:8px;text-align:center;font-size:14px;font-weight:800;pointer-events:none}
+#tip span{background:var(--paper);border-radius:8px;padding:3px 10px}
+.ov{position:absolute;inset:0;overflow:auto;background:var(--red);color:var(--paper);padding:20px max(16px,calc(50% - 340px)) 32px;z-index:5}
+.ov h1,.ov h2{margin:0 0 8px;font-weight:800;line-height:1.1}.ov h1{font-size:36px}.ov h2{font-size:20px;margin-top:22px}
+.ov p{margin:0 0 10px}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.seg button{background:#a51c12;color:#fff;text-align:left;line-height:1.3;padding:10px 12px}.seg button small{display:block;font-weight:500;font-size:13px}
+.seg button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
+.ov .go{color:var(--ink)}.go{width:100%;font-size:22px;min-height:58px;margin-top:18px}
+.ov details{margin-top:18px;background:var(--paper);color:var(--ink);border-radius:12px;padding:4px 14px}
+summary{font-weight:800;padding:10px 0;cursor:pointer}
+.set{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:6px 10px;align-items:center;padding-bottom:12px}
+.set input{width:100%;min-height:44px;border:2px solid #d8b98a;border-radius:8px;background:#fff;padding:4px 8px}
+.set2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.set2 label{min-width:5.5em;font-weight:800}.set2 input{flex:1;min-width:110px;min-height:44px;border:2px solid #d8b98a;border-radius:8px;background:#fff;color:var(--ink);padding:4px 10px}.set2 button{color:var(--ink)}
+.set b{color:#a51c12;font-size:13px}
+.ov ol,.ov ul{margin:0 0 12px;padding-left:22px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px}.chk input{width:22px;height:22px;accent-color:#ffc928}
+.big{font-size:52px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
+.row{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.5em;gap:8px;align-items:center;margin:6px 0}
+.row div{height:14px;border-radius:7px;background:#8c160e}.row i{display:block;height:100%;border-radius:7px;background:var(--yel)}
+</style>
+<header id="hud">
+<div id="time">6:00</div><div><div id="sc">0点</div><div id="bar"><i></i></div></div>
+<div class="bt"><button id="bview">全体</button><button id="bpause">停止</button></div>
+<div id="need"></div><div id="hist" hidden></div>
+</header>
+<main id="stage"><canvas id="cv" aria-label="ハンバーガー店の店内"></canvas>
+<div id="toast" hidden></div><div id="ups"></div><div id="tip"></div>
+<section class="ov" id="start">
+<h1>バーガー店の特訓</h1>
+<p>6分間、4人で店を回して25,000点を目指します。設備のそばに立っている間だけ、作業が自動で進みます。</p>
+<p style="font-size:14px">有志が作った非公式の練習用ゲームです。数値には、動画からの推定を含みます。</p>
+<h2>みんなで遊ぶ(オンライン 2〜4人)</h2>
+<div class="set2"><label for="nname">名前</label><input id="nname" maxlength="8" placeholder="8文字まで" autocomplete="off"></div>
+<button class="go" id="nmake" style="margin-top:10px">部屋を作る</button>
+<div class="set2" style="margin-top:12px"><label for="ncode">部屋コード</label><input id="ncode" maxlength="6" placeholder="6文字" autocapitalize="characters" autocomplete="off"><button id="njoin">参加する</button></div><p id="nerr" style="color:#ffc928;font-weight:800;margin-top:6px"></p>
+<h2 style="font-size:24px;border-top:2px solid #8c160e;padding-top:18px">ひとりで練習(CPUと4人)</h2>
+<h2>自分の担当</h2><div class="seg" id="roles"></div>
+<h2>練習の種類</h2><div class="seg" id="modes"></div>
+<h2>客の来かた</h2><div class="seg" id="fixs"></div>
+<h2>CPUの強さ</h2><div class="seg" id="lvs" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
+<label class="chk"><input type="checkbox" id="coach"> 次にすることを表示する</label>
+<label class="chk"><input type="checkbox" id="auto"> 強化をおすすめ順で自動選択する</label>
+<button class="go" id="bgo">開店する</button>
+<button class="go" id="bdemo3" style="background:var(--paper);font-size:18px;margin-top:10px">お手本: 4万点に惜しい回(38,235点)</button>
+<button class="go" id="bdemo2" style="background:var(--paper);font-size:18px;margin-top:10px">お手本: 肉・ポテト専門の最高(44,390点)</button>
+<button class="go" id="bdemo" style="background:var(--paper);font-size:18px;margin-top:10px">お手本: 役割なしの最高(43,699点)</button>
+<details><summary>操作と流れ</summary>
+<p>スマホは画面を押したまま動かした方向に歩きます。PCは矢印キーかWASD、Pで停止です。</p>
+<ul><li>バーガー: パティ箱 → グリル → カウンター</li><li>ポテト: 生ポテト箱 → フライヤー → カウンター</li><li>ドリンク: ドリンク機 → カウンター</li>
+<li>片付け: 汚れた席 → シンク。皿はシンクに置いて離れられます。5枚洗うごとに15秒間、調理が1.5倍速になり、ボーナス点も入ります</li><li>積み置き: 手ぶらで調理台に立つと、完成品を手に取ってしまいます。材料を24個積み、手にも材料を持ったまま焼くと、完成品が台にたまります(24個まで)。手の材料が残り1〜2個になったら補充しましょう</li><li>車: 料理を梱包台に置く(各32個まで)→ そばに立って1個ずつ包む → 包んだ物を1種類ずつ車窓口へ運ぶ → 注文がそろったら窓口に立って会計。窓口にもためておけます。練習相手のCPUは車に対応しません</li>
+<li>強化: 光る床に立って選ぶ</li><li>材料箱やドリンク機に別の物を持って立つと、返却されます</li></ul></details>
+<details><summary>数値の設定</summary><p>「仮」は未確認の値です。調べた数値に直すと、この端末に保存されます。</p><div class="set" id="sets"></div>
+<label class="chk"><input type="checkbox" id="near"> そばに人がいる間だけ調理が進む</label>
+<button id="breset" style="margin-bottom:14px">初期値に戻す</button></details>
+</section>
+<section class="ov" id="room" hidden></section>
+<section class="ov" id="pause" hidden><h1>停止中</h1><button class="go" id="bres">再開する</button><button class="go" id="bquit">やめて最初に戻る</button></section>
+<section class="ov" id="end" hidden></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js" integrity="sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu" crossorigin="anonymous"></script>
+<script src="game.js"></script>
+<script src="net.js"></script></body></html>
