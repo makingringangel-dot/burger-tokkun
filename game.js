@@ -49,7 +49,8 @@ const slot=i=>i<12?{x:560+i*34,y:272}:{x:934-(i-12)*34,y:312};
 const covers=(s,o)=>s.b>=o.b&&s.p>=o.p&&s.d>=o.d;
 const val=c=>S['c'+Math.min(7,c.o.b+c.o.p+c.o.d)]*(c.k=='vip'?2:c.k=='clk'?1.5:1);
 const cval=c=>val(c)+S.carb*(c.o.b+c.o.p+c.o.d);
-const atCounter=a=>a.x>498&&a.x<770&&a.y>167&&a.y<205;
+const atCounter=a=>a.x>498&&a.x<770&&a.y>167&&a.y<205,atReg=a=>atCounter(a)&&Math.abs(a.x-600)<=28; // 置くのはどこでも、会計は黄色い枠だけ
+
 const need=()=>g.q.reduce((t,c)=>({b:t.b+c.o.b,p:t.p+c.o.p,d:t.d+c.o.d}),{b:0,p:0,d:0});
 const LOW={B:'b',P:'p',D:'d'},CK=['b','p','d'],hold=k=>g.a.reduce((t,a)=>t+(a.k==k?a.n:0),0);
 /* 車の注文を満たすのに、あと何個包めばよいか */
@@ -109,7 +110,7 @@ function move(a,dx,dy,sp,dt){
 }
 function cpu(a,dt){
  a.th-=dt;if(a.th<=0){a.goal=brain(a);a.th=[.6,.25,.08][O.lv]}
- let s=a.goal=='counter'?null:by(a.goal),tx=s?s.x+(s.sx||0):555+a.i*48,ty=s?s.y+s.sy:180;const hi=tx>485&&ty<235,lo=tx>485&&ty>235;
+ let s=a.goal=='counter'?null:by(a.goal),tx=s?s.x+(s.sx||0):582+a.i*12,ty=s?s.y+s.sy:180;const hi=tx>485&&ty<235,lo=tx>485&&ty>235;
  const fx=tx,fy=ty;if(hi&&a.y>188){tx=466;ty=176}else if(lo&&a.y<255&&a.x<520){tx=466;ty=268}else if(lo&&a.y<205){tx=466;ty=268}else if(!hi&&!lo&&a.x>486&&a.y<205&&fy>205){tx=466;ty=180}
  const d=Math.hypot(tx-a.x,ty-a.y),end=Math.hypot(fx-a.x,fy-a.y);
  if(end>7)move(a,(tx-a.x)/Math.max(d,1),(ty-a.y)/Math.max(d,1),355/S.mv*[.7,.85,1][O.lv]*(1+.15*g.lv.staff),dt);else a.dx=a.dy=0;
@@ -132,7 +133,7 @@ function step(dt,ix,iy){
  g.buff=Math.max(0,g.buff-dt);g.cT-=dt;if(g.cT<=0)g.combo=0;
  for(const s of g.st)if((s.t=='grill'||s.t=='fry')&&!s.lock&&s.raw>0&&s.done<24&&(!O.near||g.a.some(a=>a.last==s.id))){s.pr+=dt*(g.buff>0?1.5:1);if(s.pr>=cookT()){s.pr=0;s.raw--;s.done++}}
  const p=g.a[0];if(net){for(const a of g.a)if(!a.off){move(a,a.ix,a.iy,355/S.mv,dt);work(a,near(a),dt)}}else if(!p.cpu){move(p,ix,iy,355/S.mv,dt);work(p,near(p),dt)}for(const a of g.a)if(a.cpu)cpu(a,dt);
- const c=g.q[0],tb=g.st.find(s=>s.t=='table'&&!s.lock&&!s.dirty&&!s.who),ready=c&&dist(c,slot(0))<28,staff=g.a.some(atCounter);let go=false;
+ const c=g.q[0],tb=g.st.find(s=>s.t=='table'&&!s.lock&&!s.dirty&&!s.who),ready=c&&dist(c,slot(0))<28,staff=g.a.some(atReg);let go=false;
  if(ready){const w=!tb?'席の空き':g.stock.b<c.o.b?'バーガー':g.stock.p<c.o.p?'ポテト':g.stock.d<c.o.d?'ドリンク':!staff?'会計係':'';if(w)g.block[w]=(g.block[w]||0)+dt;else go=true;g.why=w}else g.why='';
  if(go){g.serve+=dt;if(g.serve>=(g.lv.reg?S.reg2:S.reg)){g.serve=0;g.q.shift();for(const k in g.stock)g.stock[k]-=c.o[k];g.served++;sold(c,val(c),c.x,235);c.st='sit';c.tb=tb;tb.who=c;c.e=g.lv.eat?S.eat2:S.eat}}else g.serve=0;
  g.q.forEach((c,i)=>{if(!(i==0&&go))c.pat-=dt;if(c.pat<=0){c.st='out';g.lost++}});g.q=g.q.filter(c=>c.st=='q');
@@ -148,11 +149,11 @@ function step(dt,ix,iy){
 function advice(){
  if(!O.coach)return'';const p=g.a[0],n=need(),ds=g.st.filter(s=>s.t=='table'&&s.dirty).length,sum=(t,k)=>g.st.filter(x=>x.t==t&&!x.lock).reduce((z,x)=>z+x[k],0);
  if(p.k=='m'||p.k=='r'){const L=g.st.filter(x=>x.t==(p.k=='m'?'grill':'fry')&&!x.lock),at=L.find(x=>x.id==p.last);if(at&&at.raw>=20)return p.n<=2?'材料が残りわずか。補充に戻る':'材料を持ったまま焼いて積み置き';return p.k=='m'?'グリルに乗せる':'フライヤーに入れる'}if(LOW[p.k])return'車窓口に置く';if(p.k&&p.n>=want())return'カウンターに置く';
- const pile=by('sink').pile||0,left=5-g.washed%5;if(p.tr>=8||p.tr&&!ds)return'シンクに皿を置く';if(p.role=='dish'&&pile&&!ds&&g.why!='席の空き')return left==1?(g.buff>1?'加速中。最後の1枚は残して待つ':'あと1枚洗えば加速'):`あと${left}枚で加速。1枚残して待つのも手`;if(g.why=='席の空き'||ds>=4)return'席が詰まり気味。皿を下げる';if(g.why=='会計係')return'カウンターに立って会計';
+ const pile=by('sink').pile||0,left=5-g.washed%5;if(p.tr>=8||p.tr&&!ds)return'シンクに皿を置く';if(p.role=='dish'&&pile&&!ds&&g.why!='席の空き')return left==1?(g.buff>1?'加速中。最後の1枚は残して待つ':'あと1枚洗えば加速'):`あと${left}枚で加速。1枚残して待つのも手`;if(g.why=='席の空き'||ds>=4)return'席が詰まり気味。皿を下げる';if(g.why=='会計係')return'カウンターの黄色い枠に立って会計';
  if(p.k&&p.n<want()&&(p.k=='b'&&sum('grill','raw')||p.k=='p'&&sum('fry','raw')))return want()+'個たまるまでそばで焼く';if(p.k)return'カウンターに置く';
  for(const [k,t,nm,bx] of[['b','grill','バーガー','パティを取ってグリルへ'],['p','fry','ポテト','生ポテトを取って揚げる']])if(g.stock[k]<n[k])return sum(t,'done')?`完成した${nm}を運ぶ`:sum(t,'raw')<3?bx:`${nm}の調理台のそばに立つ`;
  if(g.stock.d<n.d)return'ドリンクを補充';
- return{grill:sum('grill','raw')<1?'パティを取ってグリルへ':'グリルのそばで焼く',fry:by('f1').lock?'今はバーガーを手伝う':sum('fry','raw')<1?'生ポテトを取って揚げる':'フライヤーのそばで揚げる',reg:'カウンターで会計',dish:ds?'皿を下げる':'次の皿を待つ'}[p.role]}
+ return{grill:sum('grill','raw')<1?'パティを取ってグリルへ':'グリルのそばで焼く',fry:by('f1').lock?'今はバーガーを手伝う':sum('fry','raw')<1?'生ポテトを取って揚げる':'フライヤーのそばで揚げる',reg:'カウンターの黄色い枠で会計',dish:ds?'皿を下げる':'次の皿を待つ'}[p.role]}
 /* 役割を固定しないCPU */
 const X0={rb:8,rp:5,rd:6,tb:26,tp:16,cook:5,fry:4.5,load:5,col:9,drink:6,clean:7,seat:2.5,wash:4,cash:14,cash0:3,pack:12,wt:.45,stick:1.35,maxtr:6,min:6,crit:12,carmin:9,car:1,end:14,buff:1.5,minw:4,big:12,min0:3,early:45,soon:.6,vq:.5,low:1.5,wfs:2,ncar:2.5,pst:0,cw:1,win:12,cthr:560,ld:0,eb:0,sv:5,nb:1,av:5,rl:0,pd:1,fc:1,mf:1,pf:1,pc:0,sp:0,spw:.35,rf:1,gx:.5,gy:.5},XF={...X0,...{"rb":1.763334363669081,"rp":3.6360339164248456,"rd":14.350938091146858,"tb":43.31746336356675,"tp":18.514256410758712,"cook":8.893616646507862,"fry":7.00956064782232,"load":6.0234602910438095,"col":25.62761707117285,"drink":6.9872574191166015,"clean":5.27002727935463,"seat":2.612863062532199,"wash":7.963960871513475,"cash":17.908210295526978,"cash0":0.043163192778168796,"pack":10.42512197941105,"wt":2.0027430733206533,"stick":3.487196535131338,"maxtr":9.134731192104919,"min":11.441356207141846,"crit":1.260650850716664,"carmin":3.0399867050106897,"car":1,"end":20.337129078541988,"buff":1.6546836678324266,"minw":7.45978806151545,"big":24.418359965948,"min0":4.56235599337047,"early":63.26782820763398,"soon":0.29960822639868984,"vq":1.0172521483299843,"low":1.5155710623727006,"wfs":0.31665219423957863,"ncar":3,"pst":0.016371434797605795,"cw":0.9635936787033649,"win":16.874113042347783,"cthr":779.9786748278356,"ld":2,"eb":1.185071889199621,"sv":5,"nb":1,"av":5,"rl":0,"pd":1,"fc":0.5546686880495351,"mf":1,"pf":1,"pc":0,"sp":0,"spw":0.24390427391139455,"rf":1,"gx":0.22791555802729124,"gy":0.3111414542389433}},XS={...X0,...{"rb":3.3299032565244886,"rp":5.950799817207629,"rd":9.018238523117528,"tb":36.944478974440344,"tp":12.864141293632814,"cook":15.537368060648912,"fry":4.098663748373722,"load":10.954808062617737,"col":17.98759071413171,"drink":4.139522811428326,"clean":9.59215396347155,"seat":2.310688806475926,"wash":3.4751265979695973,"cash":8.183914177566983,"cash0":0.14110655734531824,"pack":22.314481168338407,"wt":0.9381311130597404,"stick":1.6491737647411333,"maxtr":9.623974990159603,"min":8.794328614009572,"crit":2.27841273694995,"carmin":2.1829407546150237,"car":1,"end":13.056536846425939,"buff":4.353006498730608,"minw":15.492286937832128,"big":22.08773439373047,"min0":3.6368414480239153,"early":44.94142110636982,"soon":0.6901794147448331,"vq":0.8498013886505048,"low":1.1384246771675857,"wfs":0.5399020375888173,"ncar":3,"pst":0.24012727436248898,"cw":2.3039276432079254,"win":18.11352781689139,"cthr":1410.907245996027,"ld":2,"eb":1.2478832564867395,"sv":5,"nb":1,"av":5,"rl":1,"pd":1,"fc":0.38597142873334334,"mf":1,"pf":1,"pc":1,"sp":1,"spw":0.1398423126386186,"rf":1,"gx":0.7564982460658418,"gy":0.5726008585201035}},XN={...X0,...{"rb":3.0608814701655014,"rp":7.77770548350073,"rd":15.526067125681761,"tb":27.093306477855265,"tp":11.100407823409576,"cook":13.740529384991081,"fry":4.62959908972471,"load":10.954808062617737,"col":17.989847192531695,"drink":4.139522811428326,"clean":9.59215396347155,"seat":2.4019748002700756,"wash":2.6458388423668358,"cash":8.183914177566983,"cash0":0.11786257254611035,"pack":16.92654219364265,"wt":0.9978326265427016,"stick":1.6491737647411333,"maxtr":9.623974990159603,"min":9.814260655718101,"crit":2.2518872535389245,"carmin":1.6668229551056526,"car":1,"end":26.78550085889642,"buff":3.7950514446704435,"minw":15.260522911370945,"big":22.622362916834618,"min0":5.329931145229126,"early":63.42231523712135,"soon":0.5548617112145212,"vq":0.49673144510239475,"low":1.6525378560654134,"wfs":0.5399020375888173,"ncar":3,"pst":0.24012727436248898,"cw":2.3039276432079254,"win":18.11352781689139,"cthr":1410.907245996027,"ld":2,"eb":1.2478832564867395,"sv":5,"nb":1,"av":5,"rl":1,"pd":1,"fc":0.3524141541137568,"mf":1,"pf":1,"pc":1,"sp":1,"spw":0.1398423126386186,"rf":1,"gx":0.766908914443378,"gy":0.5726008585201035}};let X=XS;
 const SPD=()=>355/S.mv*(1+.15*g.lv.staff);
@@ -185,7 +186,7 @@ function flex(a){
  const cand=[],add=(id,v,x,y,nt=true)=>{if(v<=0||!okT(id,nt))return;if(rl=='F'&&X.sp){const hall=id[0]=='s';if(a.i==2&&hall||a.i==3&&!hall)v*=X.spw}const t=trav(a,x,y);v/=1+t*X.wt;if(a.goal==id)v*=X.stick;cand.push([v,id,nt])},ad=(t,v,nt)=>add(t.id,v,t.x+(t.sx||0),t.y+t.sy,nt);
  const late=g.rem<X.end;
  const cash=ot.some(b=>b.goal=='counter'&&!b.tr&&(!b.k||b.n>8));
- if(!cash)add('counter',hs&&fs>0?X.cash*(1-X.vq+X.vq*val(h)/300)*(h.pat<6?X.low:1):hs&&g.c.some(c=>c.st=='out'&&0)?X.cash*X.soon:h?X.cash0:X.cash0*.4,555+a.i*48,180);
+ if(!cash)add('counter',hs&&fs>0?X.cash*(1-X.vq+X.vq*val(h)/300)*(h.pat<6?X.low:1):hs&&g.c.some(c=>c.st=='out'&&0)?X.cash*X.soon:h?X.cash0:X.cash0*.4,582+a.i*12,180);
  if(!cl("win")&&front&&cval(fc)>=X.cthr)ad(by('win'),X.win*(.5+cval(fc)/600));
  if(!cl('pack')&&!ot.some(b=>LOW[b.k]&&b.goal=='pack')&&packN+grabN>0)ad(by('pack'),X.pack*(.4+Math.min(1,(packN+grabN)/6)));
  for(const [k,L,bx,T,Rk,W] of[['b',gr,'patty',X.tb,X.rb,X.cook],['p',fr,'potato',X.tp,X.rp,X.fry]]){if(!L.length)continue;
@@ -231,7 +232,7 @@ function draw(){
  x.setTransform(D,0,0,D,0,0);x.fillStyle='#6a9a4c';x.fillRect(0,0,W,H);x.setTransform(D*z,0,0,D*z,D*(W/2-cx*z),D*(H/2-cy*z));x.drawImage(floor,-100,-100,1200,680);
  for(const c of g.cars){const k=['#2f7fd0','#f0b41d','#7b4fc0','#e5392b'][c.col];rr(c.x-42,-66,84,34,12,k);rr(c.x-22,-60,40,22,7,'#cfe9f5');ci(c.x-26,-32,8,'#2b2320');ci(c.x+26,-32,8,'#2b2320');rr(c.x-40,-76,80*Math.max(0,c.pat/c.max),5,2,c.pat/c.max<.3?'#ff5a3c':'#fff');const ks=Object.keys(c.o).filter(k=>c.o[k]),w=ks.length*33+4;rr(c.x-w/2,-119,w,27,8,'#fff8e6');ks.forEach((k,i)=>{const X=c.x-w/2+13+i*33;item(k,X,-104,.75);tx(c.o[k],X+15,-99,17,'#3a1710')});if(c.k=='vip')crown(c.x,-52)}
  for(let i=0;i<3;i++){const X=110+i*90,on=g.offers,rec=on&&on[i]==g.rec;if(rec){const q=3+2*Math.sin(performance.now()/220);x.globalAlpha=.55;rr(X-28-q,222-q,56+2*q,56+2*q,12,'#ffd400');x.globalAlpha=1}rr(X-28,222,56,56,10,!on?'#ddd6c6':rec?'#8c5a00':'#fff');rr(X-23,227,46,46,8,!on?'#ece6d8':rec?'#ffd400':'#d3dbe4');if(on){x.save();x.beginPath();x.rect(X-23,273-46*Math.min(1,g.tile[i]/.9),46,46);x.clip();rr(X-23,227,46,46,8,'#ff7a1c');x.restore();tx(['左','中','右'][i],X,257,18,'#3a1710');if(rec)label('おすすめ',X,293)}}
- rr(500,168,270,24,6,'rgba(58,23,16,.22)');for(const s of g.st)station(s);
+ rr(500,168,270,24,6,'rgba(58,23,16,.22)');rr(572,164,56,32,5,'#ffd400');rr(575,167,50,26,3,'#4a2a20');tx('会計',600,184,12,'#ffd400');for(const s of g.st)station(s);
  const all=[...g.c.map(c=>({y:c.y,f:()=>cust(c)})),...g.a.filter(a=>!a.off).map(a=>({y:a.y,f:()=>staff(a)})),{y:236,f:counter}].sort((a,b)=>a.y-b.y);all.forEach(o=>o.f());
  g.st.forEach(s=>{if(s.t=='grill'||s.t=='fry'){if(!s.lock){if(s.done)for(let i=0;i<Math.min(8,s.done);i++)item(s.t=='fry'?'p':'b',s.x+30,s.y+4-i*5,.55);if(s.done)badge(s.t=='fry'?'p':'b',s.done,s.x+20,s.y-34,'#ffd84d');if(s.raw)badge(s.t=='fry'?'r':'m',s.raw,s.x-20,s.y-34)}}});
  g.fx.forEach(f=>{x.globalAlpha=Math.min(1,f.t*2);x.lineWidth=4;x.strokeStyle='#fff';x.lineJoin='round';x.font='800 18px "M PLUS Rounded 1c",sans-serif';x.textAlign='center';x.strokeText(f.s,f.x,f.y);tx(f.s,f.x,f.y,18,'#a51c12');x.globalAlpha=1});
