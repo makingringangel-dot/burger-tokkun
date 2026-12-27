@@ -33,28 +33,28 @@ function hostConn(n,c){const e={c,ok:false,at:performance.now()};c.on('data',d=>
  const bye=()=>{if(net==n&&e.ok&&!e.gone){e.gone=true;if(e.a){e.a.off=true;e.a.ix=e.a.iy=0;say(e.n+'さんが抜けました')}n.conns=n.conns.filter(q=>q!=e);if(!run){people(n);if($('end').hidden)lobby()}}};e.bye=bye;c.on('close',bye);c.on('error',bye)}
 function netReset(){Object.assign(O,{role:'grill',mode:'full',lv:1,coach:false,auto:false,near:true,fix:0});DEF.forEach(d=>S[d[0]]=d[2]);$('start').hidden=$('end').hidden=$('pause').hidden=$('room').hidden=true;$('bpause').textContent='退出';follow=W<700;$('bview').textContent=follow?'全体':'拡大'}
 const crew=names=>names.map((n,i)=>({i,name:n,role:'',cpu:false,x:35+i*43,y:455,k:null,n:0,tr:0,cd:0,at:0,last:null,goal:null,th:0,job:0,dx:0,dy:0,wob:0,ix:0,iy:0}));
-function hostStart(){const n=net;netReset();R=Math.random;people(n);mk();g.a=crew(n.names);n.conns.forEach((c,i)=>c.a=g.a[i+1]);n.out=[];n.t=0;ups();cast(n,{t:'start',names:n.names});say('開店です');hud();n.last=performance.now();run=true;
+function hostStart(){const n=net;netReset();R=Math.random;people(n);mk();g.a=crew(n.names);n.conns.forEach((c,i)=>c.a=g.a[i+1]);n.out=[];n.t=0;ups();g.wait=3;cast(n,{t:'start',names:n.names});hud();n.last=performance.now();run=true;
  if(!n.wk){n.wk=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),33)'],{type:'text/javascript'})));n.wk.onmessage=()=>hostTick(n)}requestAnimationFrame(netFrame)}
 function hostTick(n){if(net!=n||!run)return;const now=performance.now();let dt=Math.min(.25,(now-n.last)/1000);n.last=now;const v=axis();g.a[0].ix=v[0];g.a[0].iy=v[1];
  while(dt>0&&run){step(Math.min(.034,dt),0,0);dt-=.034}n.t++;if(run&&n.t%2==0)cast(n,snap(n))}
 const r1=v=>Math.round(v*10)/10,r2=v=>Math.round(v*100)/100;
-function snap(n){const cu=g.c.map(c=>[c.id||(c.id=++n.cid||(n.cid=1)),Math.round(c.x),Math.round(c.y),{q:0,sit:1,out:2}[c.st],c.k[0],c.o.b,c.o.p,c.o.d,r2(c.pat/c.max),c.grp?1:0,c.col,c.eat?1:0,g.q.indexOf(c)]),o={t:'s',r:r1(g.rem),s:g.score,cb:g.combo,bf:r1(g.buff),w:g.washed,sv:r2(g.serve),u:g.upN,of:g.offers,ti:g.tile.map(r2),lg:g.log,lv:g.lv,st:g.st.map(s=>[s.raw,s.done,r2(s.pr),s.pile||0,s.dirty?1:0,s.lock?1:0]),k:[g.stock,g.pk,g.po,g.wi].map(q=>CK.map(k=>q[k])),cu,ca:g.cars.map(c=>[c.id||(c.id=++n.cid||(n.cid=1)),Math.round(c.x),c.k[0],c.o.b,c.o.p,c.o.d,r2(c.pat/c.max),c.col]),a:g.a.map(a=>[r1(a.x),r1(a.y),a.k,a.n,a.tr,r2(a.job),a.last,r1(a.dx),r1(a.dy),a.off?1:0]),e:n.out};n.out=[];return o}
+function snap(n){const cu=g.c.map(c=>[c.id||(c.id=++n.cid||(n.cid=1)),Math.round(c.x),Math.round(c.y),{q:0,sit:1,out:2}[c.st],c.k[0],c.o.b,c.o.p,c.o.d,r2(c.pat/c.max),c.grp?1:0,c.col,c.eat?1:0,g.q.indexOf(c)]),o={t:'s',r:r1(g.rem),s:g.score,cb:g.combo,bf:r1(g.buff),w:g.washed,sv:r2(g.serve),u:g.upN,of:g.offers,rc:g.rec,wt:r2(g.wait||0),ti:g.tile.map(r2),lg:g.log,lv:g.lv,st:g.st.map(s=>[s.raw,s.done,r2(s.pr),s.pile||0,s.dirty?1:0,s.lock?1:0]),k:[g.stock,g.pk,g.po,g.wi].map(q=>CK.map(k=>q[k])),cu,ca:g.cars.map(c=>[c.id||(c.id=++n.cid||(n.cid=1)),Math.round(c.x),c.k[0],c.o.b,c.o.p,c.o.d,r2(c.pat/c.max),c.col]),a:g.a.map(a=>[r1(a.x),r1(a.y),a.k,a.n,a.tr,r2(a.job),a.last,r1(a.dx),r1(a.dy),a.off?1:0]),e:n.out};n.out=[];return o}
 /* ---- 参加者 ---- */
 const KF={n:'n',c:'clk',v:'vip'};
 function clientData(n,d){if(net!=n||!d||typeof d!='object')return;n.heard=performance.now();
  if(d.t=='no'){n.bye=String(d.m);leave(n.bye)}
  else if(d.t=='room'){n.ready=true;n.names=d.names.map(cleanName);n.me=num(d.me,0,3);if(!run&&$('end').hidden)lobby()}
- else if(d.t=='start'){n.names=d.names.map(cleanName);netReset();mk();g.a=crew(n.names);n.cm=new Map();ups();hud();run=true;n.lf=performance.now();requestAnimationFrame(netFrame)}
+ else if(d.t=='start'){n.names=d.names.map(cleanName);netReset();mk();g.a=crew(n.names);n.cm=new Map();n.of=null;g.wait=3;ups();hud();run=true;n.lf=performance.now();requestAnimationFrame(netFrame)}
  else if(d.t=='s'&&g&&run)applySnap(n,d)
  else if(d.t=='end'&&g){Object.assign(g,{score:d.s,served:d.sv,carsOK:d.c,lost:d.l,best:d.b,buffs:d.bf,block:d.bl,log:d.lg,rem:0});run=false;netEnd()}}
-function applySnap(n,d){g.rem=d.r;g.score=d.s;g.combo=d.cb;g.buff=d.bf;g.washed=d.w;g.serve=d.sv;g.upN=d.u;g.tile=d.ti;g.log=d.lg;g.lv=d.lv;const of=JSON.stringify(d.of);if(of!=n.of){n.of=of;g.offers=d.of;ups()}
+function applySnap(n,d){g.wait=num(d.wt,0,3);g.rec=d.rc;g.rem=d.r;g.score=d.s;g.combo=d.cb;g.buff=d.bf;g.washed=d.w;g.serve=d.sv;g.upN=d.u;g.tile=d.ti;g.log=d.lg;g.lv=d.lv;const of=JSON.stringify(d.of);if(of!=n.of){n.of=of;g.offers=d.of;ups()}
  d.st.forEach((q,i)=>{const s=g.st[i];if(s)[s.raw,s.done,s.pr,s.pile,s.dirty,s.lock]=[q[0],q[1],q[2],q[3],!!q[4],!!q[5]]});[g.stock,g.pk,g.po,g.wi].forEach((o,i)=>CK.forEach((k,j)=>o[k]=d.k[i][j]));
  const M=new Map(),old=n.cm||new Map(),mv=(id,x,y)=>{const c=old.get(id)||{x,y};c.tx=x;c.ty=y;if(Math.hypot(c.x-x,c.y-y)>160){c.x=x;c.y=y}M.set(id,c);return c};
  const q=[];g.c=d.cu.map(a=>{const c=mv(a[0],a[1],a[2]);Object.assign(c,{st:['q','sit','out'][a[3]],k:KF[a[4]]||'n',o:{b:a[5],p:a[6],d:a[7]},pat:a[8],max:1,grp:!!a[9],col:num(a[10],0,4),eat:a[11]});if(a[12]>=0)q[a[12]]=c;return c});g.q=q.filter(Boolean);
  g.cars=d.ca.map(a=>{const c=mv(a[0],a[1],0);Object.assign(c,{k:KF[a[2]]||'n',o:{b:a[3],p:a[4],d:a[5]},pat:a[6],max:1,col:num(a[7],0,3)});return c});n.cm=M;
  d.a.forEach((q,i)=>{const a=g.a[i];if(!a)return;[a.tx,a.ty,a.k,a.n,a.tr,a.job,a.last]=q;a.off=!!q[9];if(i!=n.me){a.dx=q[7];a.dy=q[8]}});
  d.e.forEach(e=>{if(e[0]=='f')g.fx.push({x:e[1],y:e[2],t:1.1,s:String(e[3])});else if(e[0]=='t'){$('toast').textContent=String(e[1]);$('toast').hidden=false;g.toastT=3}})}
-function clientMove(n,dt){const v=axis();n.ix=v[0];n.iy=v[1];const k=1-Math.exp(-dt*12);g.c.forEach(c=>{c.x+=(c.tx-c.x)*k;c.y+=(c.ty-c.y)*k});g.cars.forEach(c=>c.x+=(c.tx-c.x)*k);
+function clientMove(n,dt){const v=g.wait>0?[0,0]:axis();n.ix=v[0];n.iy=v[1];const k=1-Math.exp(-dt*12);g.c.forEach(c=>{c.x+=(c.tx-c.x)*k;c.y+=(c.ty-c.y)*k});g.cars.forEach(c=>c.x+=(c.tx-c.x)*k);
  g.a.forEach((a,i)=>{if(a.tx==null)return;if(i==n.me){let t=dt;while(t>0){move(a,v[0],v[1],355/S.mv,Math.min(.034,t));t-=.034}const d=Math.hypot(a.tx-a.x,a.ty-a.y),still=!v[0]&&!v[1];if(d>90){a.x=a.tx;a.y=a.ty}else{const c=1-Math.exp(-dt*(still?6:d>34?5:.8));a.x+=(a.tx-a.x)*c;a.y+=(a.ty-a.y)*c}}else{a.x+=(a.tx-a.x)*k;a.y+=(a.ty-a.y)*k;if(a.dx||a.dy)a.wob+=dt*12}});
  g.fx.forEach(f=>{f.t-=dt;f.y-=25*dt});g.fx=g.fx.filter(f=>f.t>0);g.toastT-=dt;if(g.toastT<=0)$('toast').hidden=true}
 addEventListener('pagehide',()=>{const n=net;if(!n)return;try{if(n.host)cast(n,{t:'no',m:'ホストが部屋を閉じました。'});else if(n.c&&n.c.open)n.c.send({t:'bye'})}catch(e){}try{n.peer.destroy()}catch(e){}});
