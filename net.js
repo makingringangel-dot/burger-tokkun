@@ -4,6 +4,7 @@ const cleanName=s=>String(s==null?'':s).replace(/[\u0000-\u001f<>]/g,'').trim().
 const num=(v,lo,hi)=>Number.isFinite(+v)?Math.max(lo,Math.min(hi,+v)):0;
 const newCode=()=>{const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789',b=crypto.getRandomValues(new Uint8Array(6));return[...b].map(v=>A[v%A.length]).join('')};
 const mkel=(t,p={},...k)=>{const e=document.createElement(t);Object.assign(e,p);k.forEach(c=>e.append(c));return e};
+const ord=k=>[0,3,4,5,1,2].indexOf(+k);
 /* ---- 画面 ---- */
 function lobby(msg){const r=$('room');r.hidden=false;r.replaceChildren();
  r.append(mkel('h1',{textContent:'オンラインの部屋'}));if(msg)r.append(mkel('p',{textContent:msg,style:'font-weight:800;color:#ffc928'}));
@@ -12,10 +13,11 @@ function lobby(msg){const r=$('room');r.hidden=false;r.replaceChildren();
  if(net.host){const url=location.origin+location.pathname+'?room='+net.code;r.append(mkel('p',{textContent:'部屋コード'}),mkel('div',{className:'big',id:'rcode',textContent:net.code}),mkel('p',{textContent:'このコードかリンクを一緒に遊ぶ人に送ってください。'}));
   const cp=mkel('button',{className:'go',textContent:'招待リンクをコピー',style:'font-size:18px;margin-top:4px;background:var(--paper)',onclick:async()=>{try{await navigator.clipboard.writeText(url);cp.textContent='コピーしました'}catch(e){const i=mkel('input',{value:url,readOnly:true,style:'width:100%;min-height:44px;margin-top:8px'});cp.after(i);i.select()}}});r.append(cp)}
  r.append(mkel('h2',{textContent:`参加者 ${net.names.length}/4人`}));const ul=mkel('ul',{id:'plist'});net.names.forEach((n,i)=>ul.append(mkel('li',{},mkel('span',{textContent:'●',style:`color:${NC[i]};text-shadow:0 0 2px #fff;margin-right:6px`}),n+(i==0?'(ホスト)':'')+(i==net.me?' ← 自分':''))));r.append(ul);
+ r.append(mkel('h2',{textContent:'客の来かた'}));if(net.host){const b=mkel('div',{className:'seg',id:'nfix'});Object.entries(FIXN).sort((x,y)=>ord(x[0])-ord(y[0])).forEach(([k,v])=>{const e=mkel('button',{textContent:v[0],onclick:()=>{net.fix=+k;people(net);lobby()}},mkel('small',{textContent:v[1]}));e.setAttribute('aria-pressed',String(net.fix==k));b.append(e)});r.append(b,mkel('p',{textContent:''}))}else r.append(mkel('p',{id:'nfixs',textContent:(FIXN[net.fix]||FIXN[0]).join(' - ')}));
  if(net.host)r.append(mkel('button',{className:'go',id:'nstart',textContent:net.names.length>1?`${net.names.length}人で開店する`:'1人で開店する',onclick:hostStart}));else r.append(mkel('p',{textContent:'ホストが開店するのを待っています。'}));
  r.append(mkel('button',{className:'go',textContent:'部屋を出る',style:'font-size:18px;margin-top:10px;background:var(--paper)',onclick:()=>leave()}),mkel('p',{textContent:'ホストの端末で店を計算しています。ホストが画面を閉じたり、別のアプリに切り替えたりすると、全員の試合が止まります。参加者の端末同士で直接通信するため、互いのIPアドレスが伝わります。知り合い同士で遊んでください。',style:'margin-top:14px;font-size:14px'}))}
 function leave(msg){const n=net;if(n)try{if(n.host)cast(n,{t:'no',m:'ホストが部屋を閉じました。'});else if(n.c&&n.c.open)n.c.send({t:'bye'})}catch(e){}net=null;run=false;joy=null;if(n){clearInterval(n.iv);if(n.wk)n.wk.terminate();setTimeout(()=>{try{n.peer.destroy()}catch(e){}},300);if(n.O){Object.assign(O,n.O);Object.assign(S,n.S)}}g=null;hist();$('ups').innerHTML=$('tip').innerHTML='';$('end').hidden=true;$('bpause').hidden=false;$('bpause').textContent='停止';if(msg)lobby(msg);else{$('room').hidden=true;$('start').hidden=false}}
-function enter(host,code){demo=null;const name=cleanName($('nname').value);save('bt-name',{n:name});net={host,code,names:host?[name]:[],me:0,name,conns:[],ready:false,out:[],O:{...O},S:{...S},t:0};$('start').hidden=true;lobby();
+function enter(host,code){demo=null;const name=cleanName($('nname').value);save('bt-name',{n:name});net={host,code,names:host?[name]:[],me:0,name,conns:[],ready:false,out:[],O:{...O},S:{...S},t:0,fix:0};$('start').hidden=true;lobby();
  if(!window.Peer){leave('通信の部品を読み込めませんでした。電波のよい場所で、ページを開き直してください。');return}
  const n=net;n.peer=host?new Peer(PRE+code,window.PEER_OPT||{}):new Peer(window.PEER_OPT||{});
  n.peer.on('error',e=>{if(net!=n)return;const t=e&&e.type;if(t=='unavailable-id'){leave('部屋コードが重なりました。もう一度「部屋を作る」を押してください。');return}if(t=='peer-unavailable'){leave('その部屋が見つかりません。コードを確かめてください。');return}if(n.ready&&(t=='network'||t=='disconnected'||t=='server-error'))return;leave('接続できませんでした('+(t||'不明')+')。通信環境を変えて試してください。')});
@@ -25,7 +27,7 @@ function enter(host,code){demo=null;const name=cleanName($('nname').value);save(
   n.iv=setInterval(()=>{if(net!=n)return;if(n.c&&n.c.open)n.c.send({t:'i',x:n.ix||0,y:n.iy||0});n.wait=(n.wait||0)+1;if(!n.ready&&n.wait>200)leave('部屋に接続できませんでした。コードと通信環境を確かめてください。');if(n.ready&&performance.now()-n.heard>9000)leave('ホストとの接続が切れました。')},100)}}
 /* ---- ホスト ---- */
 const cast=(n,d)=>n.conns.forEach(c=>{if(c.c.open&&c.ok)c.c.send(d)});
-const people=n=>{n.names=[n.name,...n.conns.filter(c=>c.ok&&!c.gone).map(c=>c.n)];n.conns.filter(c=>c.ok&&!c.gone).forEach((c,i)=>c.c.open&&c.c.send({t:'room',names:n.names,me:i+1}))};
+const people=n=>{n.names=[n.name,...n.conns.filter(c=>c.ok&&!c.gone).map(c=>c.n)];n.conns.filter(c=>c.ok&&!c.gone).forEach((c,i)=>c.c.open&&c.c.send({t:'room',names:n.names,me:i+1,fx:n.fix}))};
 function hostConn(n,c){const e={c,ok:false,at:performance.now()};c.on('data',d=>{if(net!=n||!d||typeof d!='object')return;e.at=performance.now();
   if(d.t=='hi'&&!e.ok&&!e.no){const no=m=>{e.no=1;c.send({t:'no',m});setTimeout(()=>c.close(),600)};if(d.v!=PV)return no('ページの版が違います。両方の画面を開き直してください。');if(run&&g)return no('試合中です。終わってからもう一度参加してください。');if(n.conns.filter(q=>q.ok&&!q.gone).length>=3)return no('満員です(4人まで)。');e.ok=true;e.n=cleanName(d.n);n.conns.push(e);people(n);if($('end').hidden)lobby()}
   if(d.t=='bye'){e.bye();return}
@@ -33,7 +35,7 @@ function hostConn(n,c){const e={c,ok:false,at:performance.now()};c.on('data',d=>
  const bye=()=>{if(net==n&&e.ok&&!e.gone){e.gone=true;if(e.a){e.a.off=true;e.a.ix=e.a.iy=0;say(e.n+'さんが抜けました')}n.conns=n.conns.filter(q=>q!=e);if(!run){people(n);if($('end').hidden)lobby()}}};e.bye=bye;c.on('close',bye);c.on('error',bye)}
 function netReset(){Object.assign(O,{role:'grill',mode:'full',lv:1,coach:false,auto:false,near:true,fix:0});DEF.forEach(d=>S[d[0]]=d[2]);$('start').hidden=$('end').hidden=$('pause').hidden=$('room').hidden=true;$('bpause').textContent='退出';follow=W<700;$('bview').textContent=follow?'全体':'拡大'}
 const crew=names=>names.map((n,i)=>({i,name:n,role:'',cpu:false,x:35+i*43,y:455,k:null,n:0,tr:0,cd:0,at:0,last:null,goal:null,th:0,job:0,dx:0,dy:0,wob:0,ix:0,iy:0}));
-function hostStart(){const n=net;netReset();R=Math.random;people(n);mk();g.a=crew(n.names);n.conns.forEach((c,i)=>c.a=g.a[i+1]);n.out=[];n.t=0;ups();g.wait=3;cast(n,{t:'start',names:n.names});hud();n.last=performance.now();run=true;
+function hostStart(){const n=net;netReset();O.fix=n.fix;R=Math.random;people(n);mk();g.a=crew(n.names);n.conns.forEach((c,i)=>c.a=g.a[i+1]);n.out=[];n.t=0;ups();g.wait=3;cast(n,{t:'start',names:n.names});hud();n.last=performance.now();run=true;
  if(!n.wk){n.wk=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),33)'],{type:'text/javascript'})));n.wk.onmessage=()=>hostTick(n)}requestAnimationFrame(netFrame)}
 function hostTick(n){if(net!=n||!run)return;const now=performance.now();let dt=Math.min(.25,(now-n.last)/1000);n.last=now;const v=axis();g.a[0].ix=v[0];g.a[0].iy=v[1];
  while(dt>0&&run){step(Math.min(.034,dt),0,0);dt-=.034}n.t++;if(run&&n.t%2==0)cast(n,snap(n))}
@@ -43,7 +45,7 @@ function snap(n){const cu=g.c.map(c=>[c.id||(c.id=++n.cid||(n.cid=1)),Math.round
 const KF={n:'n',c:'clk',v:'vip'};
 function clientData(n,d){if(net!=n||!d||typeof d!='object')return;n.heard=performance.now();
  if(d.t=='no'){n.bye=String(d.m);leave(n.bye)}
- else if(d.t=='room'){n.ready=true;n.names=d.names.map(cleanName);n.me=num(d.me,0,3);if(!run&&$('end').hidden)lobby()}
+ else if(d.t=='room'){n.ready=true;n.names=d.names.map(cleanName);n.me=num(d.me,0,3);n.fix=num(d.fx,0,5);if(!run&&$('end').hidden)lobby()}
  else if(d.t=='start'){n.names=d.names.map(cleanName);netReset();mk();g.a=crew(n.names);n.cm=new Map();n.of=null;g.wait=3;ups();hud();run=true;n.lf=performance.now();requestAnimationFrame(netFrame)}
  else if(d.t=='s'&&g&&run)applySnap(n,d)
  else if(d.t=='end'&&g){Object.assign(g,{score:d.s,served:d.sv,carsOK:d.c,lost:d.l,best:d.b,buffs:d.bf,block:d.bl,log:d.lg,rem:0});run=false;netEnd()}}
@@ -62,8 +64,8 @@ addEventListener('pagehide',()=>{const n=net;if(!n)return;try{if(n.host)cast(n,{
 function axis(){let ix=(keys.r||0)-(keys.l||0),iy=(keys.d||0)-(keys.u||0);if(joy&&Math.hypot(joy.dx,joy.dy)>8){ix=joy.dx/40;iy=joy.dy/40}const m=Math.hypot(ix,iy);return m>1?[ix/m,iy/m]:[ix,iy]}
 function netFrame(t){if(!net||!run||!g)return;const now=performance.now(),dt=Math.min(.1,(now-(net.lf||now))/1000);net.lf=now;if(!net.host)clientMove(net,dt);draw();if(now-hudT>120||now<hudT){hudT=now;hud()}requestAnimationFrame(netFrame)}
 function netFinish(){const n=net;run=false;cast(n,{t:'end',s:g.score,sv:g.served,c:g.carsOK,l:g.lost,b:g.best,bf:g.buffs,bl:g.block,lg:g.log});n.conns.forEach(c=>c.a=null);netEnd()}
-function netEnd(){joy=null;g.score=Math.round(g.score);hud();$('toast').hidden=true;const n=net,b=load('bt-best'),k='online'+n.names.length,old=b[k]||0;if(g.score>old){b[k]=g.score;save('bt-best',b)}const r=$('end');r.replaceChildren();const p=t=>mkel('p',{textContent:t});
- r.append(mkel('h2',{textContent:g.score>=25000?'報酬上限の25,000点に到達':'25,000点まであと'+(25000-g.score).toLocaleString()+'点',style:'margin-top:0'}),mkel('div',{className:'big',textContent:g.score.toLocaleString()+'点'}),p(`${n.names.join('、')}(${n.names.length}人)`),p(`${n.names.length}人での自己ベスト ${Math.max(old,g.score).toLocaleString()}点${g.score>old?'(更新)':''}`),p(`接客 ${g.served}人、車 ${g.carsOK}台、帰った客 ${g.lost}組、最大 ${g.best}コンボ、加速 ${g.buffs}回`));
+function netEnd(){joy=null;g.score=Math.round(g.score);hud();$('toast').hidden=true;const n=net,b=load('bt-best'),k='online'+n.names.length+(n.fix?'_fix'+n.fix:''),old=b[k]||0;if(g.score>old){b[k]=g.score;save('bt-best',b)}const r=$('end');r.replaceChildren();const p=t=>mkel('p',{textContent:t});
+ r.append(mkel('h2',{textContent:g.score>=25000?'報酬上限の25,000点に到達':'25,000点まであと'+(25000-g.score).toLocaleString()+'点',style:'margin-top:0'}),mkel('div',{className:'big',textContent:g.score.toLocaleString()+'点'}),p(`${n.names.join('、')}(${n.names.length}人)`),...(n.fix>2?[p(`${FIXN[n.fix][0]}: AIの${PL[n.fix][1].toLocaleString()}点${g.score>=PL[n.fix][1]?'を超えました!':'まであと'+(PL[n.fix][1]-g.score).toLocaleString()+'点'}`)]:[]),p(`${n.names.length}人での自己ベスト ${Math.max(old,g.score).toLocaleString()}点${g.score>old?'(更新)':''}`),p(`接客 ${g.served}人、車 ${g.carsOK}台、帰った客 ${g.lost}組、最大 ${g.best}コンボ、加速 ${g.buffs}回`));
  const bl=Object.entries(g.block||{}).filter(e=>e[1]>=1).sort((x,y)=>y[1]-x[1]);if(bl.length){r.append(mkel('h2',{textContent:'先頭の客を待たせた原因'}));bl.forEach(e=>r.append(mkel('div',{className:'row'},mkel('span',{textContent:e[0]}),mkel('div',{},mkel('i',{style:`width:${num(e[1]/bl[0][1]*100,0,100)}%`})),mkel('b',{textContent:Math.round(e[1])+'秒'}))))}
  r.append(mkel('h2',{textContent:'取った強化'}),p((g.log||[]).join(' → ')||'なし'));if(n.host)r.append(mkel('button',{className:'go',id:'nagain',textContent:'同じメンバーでもう一度',onclick:hostStart}));else r.append(p('ホストが次の開店をするのを待っています。'));
  r.append(mkel('button',{className:'go',textContent:'部屋の画面へ',style:'font-size:18px;margin-top:10px;background:var(--paper)',onclick:()=>{r.hidden=true;g=null;hist();lobby()}}),mkel('button',{className:'go',textContent:'部屋を出る',style:'font-size:18px;margin-top:10px;background:var(--paper)',onclick:()=>leave()}));r.hidden=false;r.scrollTop=0}
