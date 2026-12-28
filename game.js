@@ -115,7 +115,9 @@ function cpu(a,dt){
  const d=Math.hypot(tx-a.x,ty-a.y),end=Math.hypot(fx-a.x,fy-a.y);
  if(end>7)move(a,(tx-a.x)/Math.max(d,1),(ty-a.y)/Math.max(d,1),355/S.mv*[.7,.85,1][O.lv]*(1+.15*g.lv.staff),dt);else a.dx=a.dy=0;
  work(a,a.goal=='counter'?(atCounter(a)?{id:'counter',t:'counter'}:null):s&&dist(a,s)<54&&front(a,s)?s:null,dt)}
-function offers(){const n=g.upN,ok=k=>g.lv[k]<UP[k][1],o=(g.plan?g.plan.of[n]:FIX[n]).filter(ok),pool=Object.keys(UP).filter(k=>ok(k)&&!(net&&k=='staff')&&!o.includes(k)&&!(n<3&&k=='fryer')&&!(n<3&&(k=='vip'||k=='slow')));while(o.length<3)o.push(pool.splice(R()*pool.length|0,1)[0]);g.offers=o;g.tile=[0,0,0];const r=(demo?demo.ty=='s'?DRS:DREC:REC)[n].find(k=>o.includes(k));g.rec=r||o[0];say('強化を選べます。光る床へ');ups()}
+/* 理想の順番。その回の強化を必ず選択肢に入れ、おすすめにする */
+const IDEAL=['cook','reg','tip','vip','eat','cook'];
+function offers(){const n=g.upN,ok=k=>g.lv[k]<UP[k][1],o=(g.plan?g.plan.of[n]:FIX[n]).filter(ok),must=ok(IDEAL[n])?IDEAL[n]:IDEAL.find(ok);if(!demo&&must&&!o.includes(must)){if(o.length>2)o.pop();o.splice(R()*(o.length+1)|0,0,must)}const pool=Object.keys(UP).filter(k=>ok(k)&&!(net&&k=='staff')&&!o.includes(k)&&!(n<3&&k=='fryer')&&!(n<3&&(k=='vip'||k=='slow')));while(o.length<3)o.push(pool.splice(R()*pool.length|0,1)[0]);g.offers=o;g.tile=[0,0,0];const r=(demo?demo.ty=='s'?DRS:DREC:REC)[n].find(k=>o.includes(k));g.rec=!demo&&must||r||o[0];say('強化を選べます。光る床へ');ups()}
 function ups(){if(demo){dbar();return}$('ups').innerHTML=g.offers?g.offers.map((k,i)=>`<div class="${k==g.rec?'rec':''}">${['左','中','右'][i]}の床<br>${UP[k][0]}${k==g.rec?'<br>おすすめ':''}</div>`).join(''):''}
 function choose(k){apply(k);g.offers=null;g.upN++;say(UP[k][0]+'を強化');ups()}
 function step(dt,ix,iy){
