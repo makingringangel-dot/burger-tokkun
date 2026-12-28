@@ -1,7 +1,7 @@
 let net=null;
 const $=i=>document.getElementById(i);
 const DEF=[['cook','調理時間 1個(秒)',3],['cutp','調理速度アップ1段階で速くなる割合(%)',15],['take','材料10個を取る時間(秒)',1],['reg','会計(秒)',1.6],['wash','皿洗い1枚(秒)',2],['bus','テーブル1つの片付け(秒)',1.5],['pack','梱包 1個(秒)',1],['pat','待ち時間 通常とVIP(秒)',20],['patc','待ち時間 急ぎ客(秒)',10],
-['c1','合計1個の注文の点数',100],['c2','合計2個の注文の点数',180],['c3','合計3個の注文の点数',250],['c4','合計4個の注文の点数',320],['c5','合計5個の注文の点数',385,1],['c6','合計6個の注文の点数',445,1],['c7','合計7個の注文の点数',500],['tip','食後のチップ',60],['combo','コンボ中の加点',10],['uf','ポテトが使えるようになる点数',2000],['ud','ドリンクが使えるようになる点数',2400],['reg2','会計スピードアップ後(秒)',0.6],['eat','食事時間(秒)',15],['eat2','食事スピードアップ後(秒)',6],['mv','フライヤーから会計台まで歩く時間(秒)',3],['i1','来店間隔 開店から60秒まで(秒)',5.5],['i2','来店間隔 60秒以降(秒)',3.5,1],['i3','来店間隔 ピーク(秒)',2.5,1],['i4','来店間隔 閉店ラッシュ(秒)',2.2,1],['bon','皿5枚ごとのボーナス点',100],['set','通常日のセット客(%)',25,1],['vip','VIPの割合(%)',7.5],['clk','急ぎ客の割合(%)',13],['car','車の来る間隔(秒)',10,1],['patcar','車の待ち時間(秒)',40],['carb','車の上乗せ点(1個につき)',22]];
+['c1','合計1個の注文の点数',100],['c2','合計2個の注文の点数',180],['c3','合計3個の注文の点数',250],['c4','合計4個の注文の点数',320],['c5','合計5個の注文の点数',385,1],['c6','合計6個の注文の点数',445,1],['c7','合計7個の注文の点数',500],['tip','食後のチップ',60],['combo','コンボ中の加点',10],['uf','ポテトが使えるようになる点数',2000],['ud','ドリンクが使えるようになる点数',2400],['uc','車の設備が使えるようになる点数',900],['reg2','会計スピードアップ後(秒)',0.6],['eat','食事時間(秒)',15],['eat2','食事スピードアップ後(秒)',6],['mv','フライヤーから会計台まで歩く時間(秒)',3],['i1','来店間隔 開店から60秒まで(秒)',5.5],['i2','来店間隔 60秒以降(秒)',3.5,1],['i3','来店間隔 ピーク(秒)',2.5,1],['i4','来店間隔 閉店ラッシュ(秒)',2.2,1],['bon','皿5枚ごとのボーナス点',100],['set','通常日のセット客(%)',25,1],['vip','VIPの割合(%)',7.5],['clk','急ぎ客の割合(%)',13],['car','車の来る間隔(秒)',10,1],['patcar','車の待ち時間(秒)',40],['carb','車の上乗せ点(1個につき)',22]];
 const S={};let O={role:'grill',mode:'full',lv:1,coach:true,auto:false,near:true,fix:false};
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 DEF.forEach(d=>S[d[0]]=d[2]);{const {i1,uf:_u,ud:_d,eat:_a,eat2:_b,i3:_c,i4:_e,car:_f,carm:_g,...o}=load('bt-set6'),{uf,ud,eat,eat2,i1:_i,i3,i4,car,carm,...o7}=load('bt-set7'),{vip:_h,set:_k,carm:_l,...o9}=load('bt-set9'),s=Object.assign(o,o7,o9,load('bt-set10'),load('bt-set11'));['vip','set'].forEach(k=>{if(!(k in load('bt-set10'))&&!(k in load('bt-set11')))delete s[k]});['reg','reg2'].forEach(k=>{if(!(k in load('bt-set11')))delete s[k]});for(const k in S)if(Number.isFinite(s[k]))S[k]=s[k]}Object.assign(O,load('bt-opt'));O.fix=+O.fix||0;
@@ -20,7 +20,7 @@ let g=null,run=false,follow=true;
 function mk(){
  const st=[],add=(id,t,x,y,n,o)=>st.push(Object.assign({id,t,x,y,n,sy:46,r:26,raw:0,done:0,pr:0,lock:false},o));
  add('potato','box',110,110,'生ポテト',{k:'r',lock:true});add('f1','fry',200,110,'フライヤー',{lock:true});add('f2','fry',290,110,'フライヤー',{lock:true});
- add('drink','box',430,70,'ドリンク',{k:'d',lock:true});add('pack','pack',530,70,'梱包台');add('win','win',620,70,'車窓口');add('t1','trash',705,70,'ゴミ箱');
+ add('drink','box',430,70,'ドリンク',{k:'d',lock:true});add('pack','pack',530,70,'梱包台',{lock:true});add('win','win',620,70,'車窓口',{lock:true});add('t1','trash',705,70,'ゴミ箱');
  add('t2','trash',28,300,'ゴミ箱',{sy:0,sx:46,r:18});add('g1','grill',160,370,'グリル');add('g2','grill',255,370,'グリル');add('g3','grill',350,370,'グリル',{lock:true});
  add('patty','box',215,500,'パティ',{k:'m',sy:-46});add('sink','sink',435,525,'シンク',{sy:-46});add('t3','trash',660,545,'ゴミ箱',{sy:-40,r:16});
  for(let i=0;i<10;i++)add('s'+i,'table',580+i%5*82,i<5?365:460,'',{sy:i<5?42:-42,r:20,lock:i==4||i>7,dirty:false,who:null});
@@ -28,11 +28,11 @@ function mk(){
  g={rem:360,score:0,st,q:[],c:[],cars:[],stock:{b:0,p:0,d:0},pk:{b:0,p:0,d:0},po:{b:0,p:0,d:0},wi:{b:0,p:0,d:0},pj:0,serve:0,pack:0,win:0,lv:{},offers:null,upN:0,tile:[0,0,0],log:[],combo:0,cT:0,best:0,washed:0,buff:0,next:6,pt:98+R()*28,gp:150+R()*35,carN:35,served:0,lost:0,carsOK:0,buffs:0,block:{},menu:null,said:{},fx:[],toastT:0,adv:'',advT:0,
  a:roles.map((role,i)=>({i,role,cpu:i>0||!!demo,x:35+i*43,y:455,k:null,n:0,tr:0,cd:0,at:0,last:null,goal:null,th:0,job:0,dx:0,dy:0,wob:0}))};
  for(const k in UP)g.lv[k]=0;{const k=demo?demo.pl:O.mode=='full'?+O.fix:0;if(PL[k]){g.plan=PL[k][0];g.goal=PL[k][1];g.pi=g.ci=0;g.pt=g.plan.pt}}
- if(O.mode=='rush'){g.rem=110;g.base=12000;open('fry');open('drink');['cook','reg','tip','vip'].forEach(apply);g.upN=4;g.stock={b:10,p:8,d:8};g.menu='セットの日';g.said={m:1,p:1};g.carN=8}
+ if(O.mode=='rush'){g.rem=110;g.base=12000;open('fry');open('drink');open('car');['cook','reg','tip','vip'].forEach(apply);g.upN=4;g.stock={b:10,p:8,d:8};g.menu='セットの日';g.said={m:1,p:1};g.carN=8}
 }
 const by=id=>g.st.find(s=>s.id==id),cap=()=>12+12*g.lv.carry,cookT=()=>S.cook/(1+S.cutp/100*g.lv.cook);
 function apply(k){g.lv[k]++;g.log.push(UP[k][0]);if(k=='table')g.st.forEach(s=>{if(s.t=='table')s.lock=false});if(k=='grill')by('g3').lock=false;if(k=='fryer')by('f2').lock=false}
-function open(k){(k=='fry'?['potato','f1']:['drink']).forEach(i=>by(i).lock=false)}
+function open(k){({fry:['potato','f1'],car:['pack','win']}[k]||['drink']).forEach(i=>by(i).lock=false)}
 function say(t){$('toast').textContent=t;$('toast').hidden=false;g.toastT=3;if(net&&net.host)net.out.push(['t',t])}
 function pts(n,x,y,l=''){n=Math.round(n);g.score+=n;g.fx.push({x,y,t:1.1,s:l+'+'+n});if(net&&net.host)net.out.push(['f',Math.round(x),Math.round(y),l+'+'+n])}
 function order(set,k){const F=!by('f1').lock,K=!by('drink').lock;if(k=='vip')return!F?{b:3,p:0,d:0}:!K?{b:2,p:2,d:0}:R()<.6?{b:2,p:1,d:1}:{b:3,p:2,d:2};const b=ri(1,3);if(set&&F){const T=K?[[1,1,0,.21],[1,1,1,.02],[2,1,1,.37],[2,2,0,.22],[3,2,2,.18]]:[[1,1,0,.5],[2,2,0,.5]];let v=R();const t=T.find(q=>(v-=q[3])<=0)||T[0];return{b:t[0],p:t[1],d:t[2]}}return{b,p:0,d:0}}
@@ -44,7 +44,7 @@ function arrive(force){
 /* 記録した回と同じ客・車を、同じ時刻に出す */
 function replay(el){const P=g.plan,cut=o=>({b:o[0],p:by('f1').lock?0:o[1],d:by('drink').lock?0:o[2]});
  while(g.pi<P.q.length&&P.q[g.pi][0]<=el+1e-6){const [,L,grp]=P.q[g.pi++];if(grp)say('団体のお客様です');L.forEach(([b,p,d,ki,col],i)=>{if(g.q.length>=(g.lv.queue?16:12))return;const k=['n','clk','vip'][ki],m=k=='clk'?S.patc:S.pat,c={x:1010+i*30,y:290,o:cut([b,p,d]),k,grp:!!grp,pat:m,max:m,col,st:'q'};g.q.push(c);g.c.push(c)})}
- while(g.ci<P.c.length&&P.c[g.ci][0]<=el+1e-6){const [,b,p,d,ki,col]=P.c[g.ci++];if(g.cars.length<(g.lv.lane?4:3)){const m=S.patcar*(g.lv.slow?1.5:1);g.cars.push({x:1100,o:cut([b,p,d]),k:['n','clk','vip'][ki],pat:m,max:m,col})}}}
+ while(g.ci<P.c.length&&P.c[g.ci][0]<=el+1e-6){const [,b,p,d,ki,col]=P.c[g.ci++];if(!by('win').lock&&g.cars.length<(g.lv.lane?4:3)){const m=S.patcar*(g.lv.slow?1.5:1);g.cars.push({x:1100,o:cut([b,p,d]),k:['n','clk','vip'][ki],pat:m,max:m,col})}}}
 const slot=i=>i<12?{x:560+i*34,y:272}:{x:934-(i-12)*34,y:312};
 const covers=(s,o)=>s.b>=o.b&&s.p>=o.p&&s.d>=o.d;
 const val=c=>S['c'+Math.min(7,c.o.b+c.o.p+c.o.d)]*(c.k=='vip'?2:c.k=='clk'?1.5:1);
@@ -57,8 +57,8 @@ const LOW={B:'b',P:'p',D:'d'},CK=['b','p','d'],hold=k=>g.a.reduce((t,a)=>t+(a.k=
 const carNeed=(n=9)=>{const w={b:0,p:0,d:0};g.cars.slice(0,n).forEach(c=>CK.forEach(k=>w[k]+=c.o[k]));return w};
 const toPack=n=>{const w=carNeed(n),o={};CK.forEach(k=>o[k]=Math.max(0,w[k]-g.po[k]-g.wi[k]-hold(k.toUpperCase())));return o};
 function sold(c,v,x,y){g.combo=g.cT>0?g.combo+1:0;g.cT=5;g.best=Math.max(g.best,g.combo);pts(v,x,y);if(g.combo&&S.combo)pts(S.combo,x+88,y-23,'コンボ')}
-/* 調理台は手前(画面の下側)に立ったときだけ使える */
-const front=(a,s)=>s.t!='grill'&&s.t!='fry'||a.y>s.y&&Math.abs(a.x-s.x)<=28;
+/* 設備は黄色い枠の足場に立ったときだけ使える(テーブルとゴミ箱は周りのどこでも) */
+const PAD={grill:1,fry:1,box:1,pack:1,win:1,sink:1},front=(a,s)=>!PAD[s.t]||(a.y-s.y)*s.sy>0&&Math.abs(a.x-s.x)<=28;
 function near(a){if(atCounter(a))return{id:'counter',t:'counter',x:a.x,y:a.y};let b=null,bd=1e9;for(const s of g.st){if(s.lock||s.t=='table'&&!s.dirty||!front(a,s))continue;const d=dist(a,s);if(d<(s.t=='table'?50:54)&&d<bd){b=s;bd=d}}return b}
 function put(a){a.n--;if(a.n<=0){a.k=null;a.n=0}}
 function work(a,s,dt){
@@ -124,13 +124,16 @@ function step(dt,ix,iy){
  if(g.wait>0){g.wait-=dt;if(g.wait<=0){g.wait=0;say('開店です')}return}
  g.rem-=dt;const el=360-g.rem;
  if(!g.said.m&&el>=75){g.said.m=1;g.menu=g.plan?g.plan.menu:R()<.5?'セットの日':'通常';say('本日のメニュー: '+g.menu)}
- if(!g.said.p&&el>=g.pt-4){g.said.p=1;say('もうすぐピークタイム')}
+ if(!g.said.p&&el>=g.pt-5){g.said.p=1;say('もうすぐピークタイム')}
+ if(!g.said.q&&g.rem<=50){g.said.q=1;say('もうすぐ閉店ラッシュ')}
  if(!g.said.r&&g.rem<=45){g.said.r=1;say('閉店ラッシュ')}
+ if(g.late>0&&(g.late-=dt)<=0)say('車の受付が使えます');
+ if(by('win').lock&&g.score>=S.uc){open('car');g.late=3;g.carN=4}
  if(by('f1').lock&&g.score>=S.uf){open('fry');say('ポテトが使えます')}if(by('drink').lock&&g.score>=S.ud){open('drink');say('ドリンクが使えます')}
  const iv=g.rem<=45?S.i4:el<Math.min(60,g.pt)?S.i1:el<g.pt?S.i2:el<g.pt+20?S.i3:S.i2;
  if(g.plan)replay(el);else{g.next-=dt;if(g.next<=0&&g.rem>4){const n=arrive();g.next=iv*(.5+R())*(el<60?n:1)}
  if(!g.said.g&&el>=g.gp){g.said.g=1;arrive(true)}}
- if(!g.plan)g.carN-=dt;if(!g.plan&&g.carN<=0){g.carN=S.car*(.6+R()*.8);if(g.cars.length<(g.lv.lane?4:3)){const m=S.patcar*(g.lv.slow?1.5:1);const k=kind();g.cars.push({x:1100,o:order(R()*100<(g.menu=='セットの日'?S.set*2:S.set),k),k,pat:m,max:m,col:R()*4|0})}}
+ if(!g.plan&&!by('win').lock)g.carN-=dt;if(!g.plan&&g.carN<=0){g.carN=S.car*(.6+R()*.8);if(g.cars.length<(g.lv.lane?4:3)){const m=S.patcar*(g.lv.slow?1.5:1);const k=kind();g.cars.push({x:1100,o:order(R()*100<(g.menu=='セットの日'?S.set*2:S.set),k),k,pat:m,max:m,col:R()*4|0})}}
  g.cars.forEach((c,i)=>{c.x=Math.max(620+i*110,c.x-260*dt);c.pat-=dt});g.cars=g.cars.filter(c=>{if(c.pat<=0){g.lost++;return false}return true});
  g.buff=Math.max(0,g.buff-dt);g.cT-=dt;if(g.cT<=0)g.combo=0;
  for(const s of g.st)if((s.t=='grill'||s.t=='fry')&&!s.lock&&s.raw>0&&s.done<24&&(!O.near||g.a.some(a=>a.last==s.id))){s.pr+=dt*(g.buff>0?1.5:1);if(s.pr>=cookT()){s.pr=0;s.raw--;s.done++}}
@@ -243,7 +246,7 @@ function draw(){
 function crown(X,Y){x.fillStyle='#ffc928';x.strokeStyle='#8c5a00';x.lineWidth=1;x.beginPath();x.moveTo(X-9,Y);x.lineTo(X-10,Y-10);x.lineTo(X-4,Y-5);x.lineTo(X,Y-12);x.lineTo(X+4,Y-5);x.lineTo(X+10,Y-10);x.lineTo(X+9,Y);x.closePath();x.fill();x.stroke()}
 function station(s){const X=s.x,Y=s.y;
  if(s.t=='table'){el(X+3,Y+6,25,22,'rgba(40,15,5,.25)');ci(X,Y,23,s.lock?'#a98d78':'#a51c12');ci(X,Y-2,20,s.lock?'#bba594':'#ffc928');if(s.lock)tx('未解放',X,Y+3,11,'#5b4335');else if(s.dirty){item('t',X,Y,1);ci(X-9,Y-8,2,'#8b4a26');ci(X+10,Y+7,2,'#8b4a26')}return}
- if(s.t=='grill'||s.t=='fry'){rr(X-28,Y+27,56,30,5,s.lock?'rgba(58,23,16,.25)':'#ffd400');rr(X-25,Y+30,50,24,3,s.lock?'rgba(58,23,16,.25)':'#4a2a20')}else if(s.sy>0)rr(X-20,Y+30,40,20,4,'rgba(58,23,16,.35)');else if(s.t!='trash')rr(X-20,Y-50,40,20,4,'rgba(58,23,16,.35)');
+ if(PAD[s.t]){const y=s.sy>0?Y+27:Y-60;rr(X-28,y,56,30,5,s.lock?'rgba(58,23,16,.25)':'#ffd400');rr(X-25,y+3,50,24,3,s.lock?'rgba(58,23,16,.25)':'#4a2a20')}else if(s.sy>0)rr(X-20,Y+30,40,20,4,'rgba(58,23,16,.35)');else if(s.t!='trash')rr(X-20,Y-50,40,20,4,'rgba(58,23,16,.35)');
  x.globalAlpha=s.lock?.45:1;el(X+4,Y+20,30,9,'rgba(40,15,5,.25)');
  if(s.t=='grill'){rr(X-28,Y-22,56,44,6,'#8d9298');rr(X-28,Y-22,56,30,6,'#c9ced2');rr(X-23,Y-18,46,22,3,'#3b3a3c');for(let i=0;i<Math.min(4,s.raw);i++)item('m',X-15+i*10,Y-7,.5)}
  if(s.t=='fry'){rr(X-26,Y-22,52,44,6,'#8d9298');rr(X-26,Y-22,52,30,6,'#d5dade');rr(X-21,Y-18,42,22,4,'#c98a1a');rr(X-18,Y-15,36,16,3,s.raw?'#ffd34d':'#e5a92c')}
